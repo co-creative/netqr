@@ -18,5 +18,5 @@
 
 ## 4. Release
 
-- [ ] 4.1 Build, tests and `kit check`; release 0.1.0-preview.1 with the owner's approval
+- [x] 4.1 Build, tests and `kit check`; release 0.1.0-preview.1 with the owner's approval
 - [ ] 4.2 The owner scans the sample payments with Belgian banking apps; record which, and the result, in the design

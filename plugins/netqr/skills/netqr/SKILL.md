@@ -44,6 +44,16 @@ if (errors.Count == 0)
 }
 ```
 
+## Run the netqr command
+
+When `netqr` is not installed, run it from its package. This needs the .NET 10 SDK or later, and installs nothing:
+
+```bash
+dotnet dnx Net.Code.Qr.Tool@0.1.0-preview.1 --yes -- text https://co-creative.be -o code.svg
+```
+
+What follows `--` is what follows `netqr` in every command on this page.
+
 ## Rules
 
 - Use `EpcPayment` for a payment. Don't write the `BCD` text yourself.
