@@ -76,4 +76,4 @@ What follows `--` is what follows `netqr` in every command on this page.
 | `Amount can have at most two decimals.` | Round the amount to cents. |
 | `The payload is ... bytes, and EPC069-12 allows at most 331.` | Shorten the name, the message or the information. |
 
-More: [QR codes](https://co-creative.github.io/netqr/QR_CODES.md), [payment codes](https://co-creative.github.io/netqr/EPC_PAYMENTS.md), [payment types](https://co-creative.github.io/netqr/PAYMENT_TYPES.md), [the netqr command](https://co-creative.github.io/netqr/CLI.md).
+More: [QR codes](references/QR_CODES.md), [payment codes](references/EPC_PAYMENTS.md), [payment types](references/PAYMENT_TYPES.md), [the netqr command](references/CLI.md).

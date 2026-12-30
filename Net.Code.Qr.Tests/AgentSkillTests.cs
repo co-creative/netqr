@@ -15,10 +15,9 @@ public sealed class AgentSkillTests
     [Test]
     public async Task The_skill_is_up_to_date()
     {
-        var expected = AgentGuide.Skill(Repository.Docs).ReplaceLineEndings("\n");
-        var actual = File.ReadAllText(Path.Combine(Repository.Root, SkillPath)).ReplaceLineEndings("\n");
+        var outOfDate = AgentGuide.OutOfDate(Repository.Docs, Path.Combine(Repository.Root, SkillPath));
 
-        await Assert.That(expected == actual).IsTrue().Because($"{SkillPath} is out of date. Regenerate it with: {RegenerateCommand}");
+        await Assert.That(outOfDate).IsEmpty().Because($"the skill is out of date. Regenerate it with: {RegenerateCommand}");
     }
 
     [Test]
