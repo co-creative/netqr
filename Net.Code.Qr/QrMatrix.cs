@@ -43,6 +43,17 @@ internal sealed class QrMatrix
         return matrix._dark;
     }
 
+    /// <summary>The penalty points of a code with a given mask, for the documentation.</summary>
+    internal static int PenaltyWith(int mask, int version, QrErrorCorrection level, byte[] codewords)
+    {
+        var matrix = new QrMatrix(version);
+        matrix.PlacePatterns();
+        matrix.PlaceCodewords(codewords);
+        matrix.ApplyMask(mask);
+        matrix.PlaceFormat(level, mask);
+        return matrix.Penalty();
+    }
+
     /// <summary>
     /// The codeword that each module holds a bit of, row by row; -1 for a fixed pattern and for the few modules left over.
     /// </summary>

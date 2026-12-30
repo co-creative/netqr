@@ -27,7 +27,10 @@ public sealed class FigureTests
 
         foreach (var (name, svg) in new[]
         {
-            ("qr-parts.svg", Figures.DrawParts()),
+            ("qr-patterns.svg", Figures.DrawPatterns()),
+            ("qr-timing.svg", Figures.DrawTiming()),
+            ("qr-format.svg", Figures.DrawFormat()),
+            ("qr-masks.svg", Figures.DrawMasks()),
             ("qr-path.svg", Figures.DrawPath()),
             ("qr-mask.svg", Figures.DrawMask()),
             ("qr-logo.svg", Figures.DrawLogo(bytes)),
@@ -56,21 +59,59 @@ public sealed class FigureTests
 
         // A mode of 4 bits, a length of 8, and an end of 4.
         await Assert.That((4 + 8 + length * 8 + 4) / 8 + Figures.Filling).IsEqualTo(data);
-        await Assert.That(page).Contains($"version {code.Version}, with {code.Size} by {code.Size} modules");
-        await Assert.That(page).Contains($"{length} characters");
-        await Assert.That(page).Contains($"{data - Figures.Filling} bytes. This code has room for {data}");
-        await Assert.That(page).Contains($"{correction} correction bytes to the {data} bytes");
+        await Assert.That(page).Contains($"Our text has {length} characters");
+        await Assert.That(page).Contains($"Together that is {data - Figures.Filling} bytes.");
+        await Assert.That(page).Contains($"version {code.Version} has room for {data} bytes and {correction} extra bytes");
+        await Assert.That(page).Contains($"so {Figures.Filling} bytes of filling");
         await Assert.That(page).Contains($"any {correction / 2} wrong bytes");
-        await Assert.That(page).Contains($"mask {Figures.Mask}");
+        await Assert.That(page).Contains($"the {data + correction} bytes: {data} for the text with its filling, and {correction} for the correction");
+        await Assert.That(page).Contains($"{Spare(code)} modules that are left over");
+
+        // The library picks the mask with the fewest points, and the format information says the same.
+        await Assert.That(Enumerable.Range(0, 8).MinBy(Figures.Penalty)).IsEqualTo(Figures.Mask);
+        await Assert.That(page).Contains($"that is mask {Figures.Mask}, with {Figures.Penalty(Figures.Mask)} points");
+        await Assert.That(page).Contains($"`{Convert.ToString(Figures.Mask, 2).PadLeft(3, '0')}` for mask {Figures.Mask}");
 
         var large = Figures.WithRoom;
         var area = LogoArea.Find(large, QrLogo.FromPng(Figures.Logo()));
         var map = QrMatrix.CodewordMap(large.Version);
-        await Assert.That(page).Contains($"version {large.Version} at level H has {QrTables.TotalCodewords(large.Version)} bytes in {QrTables.Blocks(large.Version, large.ErrorCorrection)} blocks");
+        await Assert.That(page).Contains($"at level H, in version {large.Version} to make more room. It has {QrTables.TotalCodewords(large.Version)} bytes in {QrTables.Blocks(large.Version, large.ErrorCorrection)} blocks");
         await Assert.That(page).Contains($"{QrTables.BlockCorrection(large.Version, large.ErrorCorrection) / 2} wrong bytes in each block");
-        await Assert.That(page).Contains($"touches {Figures.Hits(area, large, map).Count} bytes, and at most {area.MostHits(large, map)} in one block");
+        await Assert.That(page).Contains($"The logo hits {Figures.Hits(area, large, map).Count} bytes, and at most {area.MostHits(large, map)} in one block");
+
+        static int Spare(QrCode code)
+        {
+            // Every module, without the 3 finders with their border, the timing and alignment patterns, the format and the bytes.
+            return code.Size * code.Size - 3 * 64 - 2 * (code.Size - 16) - 25 - 31 - 8 * QrTables.TotalCodewords(code.Version);
+        }
     }
 
+    [Test]
+    public async Task The_table_of_sizes_says_what_fits()
+    {
+        var rows = File.ReadLines(Path.Combine(Repository.Docs, "HOW_QR_CODES_WORK.md"))
+            .Select(line => System.Text.RegularExpressions.Regex.Match(line, @"^\| (\d+) \| (\d+) x \2 \| ([LMQH]) \| (\d+) \| (\d+) \| (\d+) \|$"))
+            .Where(match => match.Success)
+            .ToList();
+        await Assert.That(rows.Count).IsEqualTo(8);
+        foreach (var row in rows)
+        {
+            var options = new QrOptions
+            {
+                MaxVersion = Number(row, 1),
+                ErrorCorrection = (QrErrorCorrection)"LMQH".IndexOf(row.Groups[3].Value, StringComparison.Ordinal),
+            };
+            await Assert.That(Number(row, 2)).IsEqualTo(17 + 4 * options.MaxVersion);
+            foreach (var (character, most) in new[] { ('1', Number(row, 4)), ('A', Number(row, 5)), ('a', Number(row, 6)) })
+            {
+                await Assert.That(QrCode.Encode(new string(character, most), options).Version).IsEqualTo(options.MaxVersion);
+                await Assert.That(() => QrCode.Encode(new string(character, most + 1), options)).Throws<ArgumentException>();
+            }
+        }
+
+        static int Number(System.Text.RegularExpressions.Match match, int group) =>
+            int.Parse(match.Groups[group].Value, System.Globalization.CultureInfo.InvariantCulture);
+    }
     [Test]
     public async Task The_figure_with_a_logo_shows_a_code_that_is_read()
     {

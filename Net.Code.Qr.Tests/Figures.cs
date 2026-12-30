@@ -21,8 +21,8 @@ internal static class Figures
         ("Finder patterns", "#5b3fd9", "#e6e1fb"),
         ("Timing patterns", "#b45309", "#fde3bd"),
         ("Alignment pattern", "#0b7a75", "#c9ece9"),
-        ("Format: level and mask", "#be185d", "#fbd3e3"),
-        ("Content and correction", Dark, "#ffffff"),
+        ("Format information", "#be185d", "#fbd3e3"),
+        ("Everything else", "#b6bbc4", "#ffffff"),
     ];
 
     public static QrCode Example { get; } = QrCode.Encode(Text);
@@ -52,29 +52,89 @@ internal static class Figures
 
     /// <summary>The bracket at the top left, which opens to the right; the other is the same, turned around.</summary>
     private static bool Bracket(int x, int y) => x < 66 && y < 86 && (x < 18 || y < 18 || y >= 68);
-    public static string DrawParts()
-    {
-        const int Module = 14;
-        var svg = Start(680, 406, "The parts of a QR code");
-        var code = Example;
-        for (var row = 0; row < code.Size; row++)
-        {
-            for (var column = 0; column < code.Size; column++)
-            {
-                var part = Parts[Part(row, column)];
-                Square(svg, 28 + column * Module, 28 + row * Module, Module, code[row, column] ? part.Dark : part.Light);
-            }
-        }
+    /// <summary>The patterns that help a reader to find the grid.</summary>
+    public static string DrawPatterns() => DrawParts("The patterns that help to find the grid", 0, 1, 2);
 
-        for (var i = 0; i < Parts.Length; i++)
+    public static string DrawFormat() => DrawParts("The format information", 3);
+
+    /// <summary>The rows around the timing pattern at the top, with a number for each column.</summary>
+    public static string DrawTiming()
+    {
+        const int Module = 28;
+        var svg = Start(748, 178, "The timing pattern as a ruler");
+        for (var column = 0; column < Example.Size; column++)
         {
-            Square(svg, 420, 60 + i * 40, 18, Parts[i].Dark);
-            Label(svg, 448, 74 + i * 40, Parts[i].Name);
+            var timing = column is > 7 and < 17;
+            var x = 24 + column * Module;
+            svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{x + Module / 2}\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"{(timing ? 700 : 400)}\" fill=\"{(timing ? "#b45309" : "#6b7280")}\" {Font}>{column + 1}</text>");
+            for (var row = 4; row < 8; row++)
+            {
+                var part = Parts[Part(row, column) is var p && p == 3 ? 4 : p];
+                Square(svg, x, 42 + (row - 4) * Module, Module, Example[row, column] ? part.Dark : part.Light);
+            }
         }
 
         return End(svg);
     }
 
+    /// <summary>The eight masks, each with the penalty points that the example would get.</summary>
+    public static string DrawMasks()
+    {
+        const int Module = 6;
+        var svg = Start(736, 430, "The eight masks");
+        var map = QrMatrix.CodewordMap(Example.Version);
+        for (var mask = 0; mask < 8; mask++)
+        {
+            var (left, top) = (20 + mask % 4 * 182, 20 + mask / 4 * 208);
+            if (mask == Mask)
+            {
+                svg.Append(CultureInfo.InvariantCulture, $"<path fill=\"#e6e1fb\" d=\"M{left - 10} {top - 10}h170v202h-170z\"/>");
+            }
+
+            for (var row = 0; row < Example.Size; row++)
+            {
+                for (var column = 0; column < Example.Size; column++)
+                {
+                    var colour = map[row * Example.Size + column] < 0 ? "#d9dce1" : QrMatrix.Inverts(mask, row, column) ? "#5b3fd9" : "#fff";
+                    Square(svg, left + column * Module, top + row * Module, Module, colour);
+                }
+            }
+
+            Label(svg, left, top + 180, $"Mask {mask}: {Penalty(mask)} points");
+        }
+
+        return End(svg);
+    }
+
+    /// <summary>The penalty points of the example with a mask.</summary>
+    public static int Penalty(int mask) => QrMatrix.PenaltyWith(
+        mask, Example.Version, Example.ErrorCorrection, QrCodewords.Create(QrSegment.FromBytes(Encoding.UTF8.GetBytes(Text)), Example.Version, Example.ErrorCorrection));
+
+    /// <summary>The example with some parts in their own colour, and the rest in grey.</summary>
+    private static string DrawParts(string title, params int[] shown)
+    {
+        const int Module = 14;
+        var svg = Start(680, 406, title);
+        var code = Example;
+        for (var row = 0; row < code.Size; row++)
+        {
+            for (var column = 0; column < code.Size; column++)
+            {
+                var part = Part(row, column);
+                var colours = Parts[shown.Contains(part) ? part : 4];
+                Square(svg, 28 + column * Module, 28 + row * Module, Module, code[row, column] ? colours.Dark : colours.Light);
+            }
+        }
+
+        var legend = shown.Append(4).ToList();
+        for (var i = 0; i < legend.Count; i++)
+        {
+            Square(svg, 420, 60 + i * 40, 18, Parts[legend[i]].Dark);
+            Label(svg, 448, 74 + i * 40, Parts[legend[i]].Name);
+        }
+
+        return End(svg);
+    }
     public static string DrawPath()
     {
         const int Module = 20;
@@ -132,7 +192,7 @@ internal static class Figures
             ("#bfd5fb", $"Content: 1 to {content - Filling}"),
             ("#fde3bd", $"Filling: {content - Filling + 1} to {content}"),
             ("#dcd3f9", $"Correction: {content + 1} to {order.Length / 8}"),
-            ("#c3c7cf", "Fixed patterns and spare"),
+            ("#c3c7cf", "Not for the text"),
         ];
         for (var i = 0; i < legend.Length; i++)
         {
