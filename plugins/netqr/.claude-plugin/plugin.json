@@ -1,6 +1,6 @@
 {
   "name": "netqr",
-  "description": "Skill for Net.Code.Qr: the call for each task, the rules, and the fix for each error.",
+  "description": "Skill for making QR codes and SEPA payment codes with Net.Code.Qr: the call for each task, the rules, and the fix for each error.",
   "author": {
     "name": "Jeroen Haegebaert",
     "url": "https://github.com/jhgbrt"

@@ -52,7 +52,7 @@ The European standard doesn't mention the Belgian communication. It goes on the 
 
 ## On an invoice made with netdocs
 
-[Net.Code.Docs](https://co-creative.github.io/netdocs/) takes an image as a data URI, so the code can be a field of the data:
+[Net.Code.Pdf.Templating](https://co-creative.github.io/netdocs/) takes an image as a data URI, so the code can be a field of the data:
 
 ```csharp fragment
 template.Render(new { invoice.Number, QrImage = payment.ToQrCode().ToDataUri() });

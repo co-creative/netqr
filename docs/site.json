@@ -9,7 +9,7 @@
   "siteUrl": "https://co-creative.github.io/netqr/",
   "nuget": "Net.Code.Qr",
   "license": "MIT",
-  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#5b3fd9'/><circle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.6'/></svg>",
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#5b3fd9'/><path d='M8.1 8.1h5.8v5.8H8.1zM18.1 8.1h5.8v5.8h-5.8zM8.1 18.1h5.8v5.8H8.1z' fill='none' stroke='white' stroke-width='2.2'/><path d='M17 17h3v3h-3zM22 17h3v3h-3zM17 22h3v3h-3zM22 22h3v3h-3z' fill='white'/></svg>",
   // The agent skill, made from FOR_AGENTS.md (checked by AgentSkillTests).
   "agentGuide": {
     "page": "FOR_AGENTS.md",
