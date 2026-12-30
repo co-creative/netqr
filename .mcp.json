@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "roslynk": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": [
+        "Roslynk",
+        "--yes",
+        "--",
+        "stdio"
+      ]
+    },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    }
+  }
+}

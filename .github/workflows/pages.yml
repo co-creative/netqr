@@ -1,0 +1,49 @@
+# Managed by co-creative/library-kit (kit sync): change the template there, not this file.
+name: Pages
+
+# Builds the documentation site with `kit site` (the playground, then the pages from docs/, with the latest version on
+# nuget.org) and deploys it to GitHub Pages on every push to master. Requires Settings > Pages > Source:
+# GitHub Actions.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # the co-creative feed (CoCreative.DocSite, the kit)
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The co-creative feed (nuget.config): NuGet reads the credentials from here, so nuget.config stays as kit sync wrote it.
+      NuGetPackageSourceCredentials_CoCreative: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the site
+        run: dotnet dnx CoCreative.LibraryKit --yes -- site _site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

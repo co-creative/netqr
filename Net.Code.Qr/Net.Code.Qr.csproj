@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Net.Code.Qr</PackageId>
+    <Description>QR codes for .NET, SEPA payment codes included, as SVG or PNG and without dependencies.</Description>
+    <Copyright>Copyright 2026 Jeroen Haegebaert</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>qr</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Net.Code.Qr.Tests" />
+  </ItemGroup>
+
+</Project>

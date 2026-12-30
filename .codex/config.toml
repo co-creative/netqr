@@ -1,0 +1,8 @@
+[mcp_servers.roslynk]
+command = "dnx"
+args = ["Roslynk", "--yes", "--", "stdio"]
+
+[mcp_servers.roslynk.env]
+
+[mcp_servers.microsoft-learn]
+url = "https://learn.microsoft.com/api/mcp"

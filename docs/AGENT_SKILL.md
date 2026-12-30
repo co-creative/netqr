@@ -1,0 +1,37 @@
+# The agent skill
+
+The `netqr` skill teaches a coding agent to use Net.Code.Qr: the call for each task, the rules to follow, and the fix for each error. A skill is a Markdown file that an agent loads by itself when a task matches its description, so nobody has to point it to the documentation. Its text is the page [For agents](FOR_AGENTS.md), with links that work outside this site.
+
+## Claude Code
+
+Add the [co-creative plugin marketplace](https://github.com/co-creative/plugins), which has the skills of all co-creative libraries, and install the plugin:
+
+```text
+/plugin marketplace add co-creative/plugins
+/plugin install netqr@co-creative
+```
+
+This installs the skill for you, in every project.
+
+## In a project, for any agent
+
+[APM](https://microsoft.github.io/apm/) installs the skill in a repository, for everyone who works there and for Claude Code, Codex, GitHub Copilot and OpenCode. It uses the same marketplace. Run it at the root of the repository:
+
+```bash
+apm marketplace add co-creative/plugins
+apm install netqr@co-creative --skill netqr
+```
+
+`--skill` writes the skill as plain files, which every agent reads; without it, APM installs the whole plugin, which not every agent loads. APM installs for the agents it finds in the repository, such as Claude Code when there is a `.claude` folder. Add `--target claude,codex,copilot,opencode` to name them yourself.
+
+Commit the files it writes, with `apm.yml` and `apm.lock.yaml`, which records the version. Your colleagues then need only `apm install`. `apm update` gets a newer version; whoever runs it needs the marketplace, added as above.
+
+## By hand
+
+Download [SKILL.md](https://raw.githubusercontent.com/co-creative/netqr/master/plugins/netqr/skills/netqr/SKILL.md) and save it in the repository where the agent works, for example with GitHub Copilot as `.github/skills/netqr/SKILL.md`:
+
+```bash
+curl --create-dirs -o .github/skills/netqr/SKILL.md https://raw.githubusercontent.com/co-creative/netqr/master/plugins/netqr/skills/netqr/SKILL.md
+```
+
+An agent without support for skills can read the same text at [FOR_AGENTS.md](https://co-creative.github.io/netqr/FOR_AGENTS.md), and find every other page through [llms.txt](https://co-creative.github.io/netqr/llms.txt).

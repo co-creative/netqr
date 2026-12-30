@@ -1,0 +1,8 @@
+/* Net.Code.Qr playground: the layout. Colours, fonts and the header come from the site's stylesheet
+   (../assets/site.css), so the playground follows the site's palette and its light/dark choice. */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; font-size: 15px; }
+#app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.loading { margin: auto; padding: 2rem; color: var(--muted); text-align: center; }
+.playground { flex: 1; min-height: 0; padding: .7rem 1rem .8rem; }
+#blazor-error-ui { display: none; padding: .6rem 1rem; background: var(--panel); border-top: 1px solid var(--line-strong); }

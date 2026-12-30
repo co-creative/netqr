@@ -1,0 +1,66 @@
+{
+  // The documentation website: built by Net.Code.Qr.Site (CoCreative.DocSite) from this folder; kit site publishes
+  // the playground and builds it, .github/workflows/pages.yml publishes it.
+  // Every Markdown page must be listed in a section or match an "unlisted" pattern; the build fails otherwise.
+  "title": "Net.Code.Qr",
+  "description": "QR codes for .NET, SEPA payment codes included, as SVG or PNG and without dependencies.",
+  "repository": "https://github.com/co-creative/netqr",
+  "branch": "master",
+  "siteUrl": "https://co-creative.github.io/netqr/",
+  "nuget": "Net.Code.Qr",
+  "license": "MIT",
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#5b3fd9'/><circle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.6'/></svg>",
+  // The agent skill, made from FOR_AGENTS.md (checked by AgentSkillTests).
+  "agentGuide": {
+    "page": "FOR_AGENTS.md",
+    "skillName": "netqr",
+    "skillDescription": "Use when writing, reviewing or fixing C# code that uses Net.Code.Qr. Gives the call for each task, the rules to follow, and the fix for each error.",
+    "command": "dotnet run --project Net.Code.Qr.Site -- docs --skill plugins/netqr/skills/netqr/SKILL.md"
+  },
+  "tabs": [
+    { "title": "Get started", "section": "start" },
+    { "title": "Guide", "section": "guide" },
+    { "title": "Tools", "section": "tools" },
+    { "title": "Reference", "section": "reference" },
+    { "title": "Playground", "url": "playground/" }
+  ],
+  "sections": [
+    {
+      "id": "start",
+      "title": "Get started",
+      "pages": [
+        { "path": "index.md", "title": "Overview" },
+        { "path": "INSTALL.md", "title": "Install" },
+        { "path": "QUICKSTART.md", "title": "Quickstart" },
+        { "path": "FOR_AGENTS.md", "title": "For agents" }
+      ]
+    },
+    {
+      "id": "guide",
+      "searchWeight": 1.3,
+      "title": "Guide",
+      "pages": [
+        { "path": "USING.md", "title": "Using the library" }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "pages": [
+        { "path": "AGENT_SKILL.md", "title": "The agent skill" },
+        { "path": "PLAYGROUND.md", "title": "The playground" }
+      ]
+    },
+    {
+      "id": "reference",
+      "searchWeight": 0.8,
+      "title": "Reference",
+      "pages": [
+        { "path": "RELEASE_NOTES.md", "title": "Release notes" },
+        { "path": "README.md", "title": "All pages" }
+      ]
+    }
+  ],
+  // Published by kit site, not built from docs/: a docs-only build passes without it.
+  "optionalFolders": [ "playground" ]
+}

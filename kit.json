@@ -1,0 +1,11 @@
+{
+  "repository": "co-creative/netqr",
+  "defaultBranch": "master",
+  "solution": "Net.Code.Qr.slnx",
+  "packages": ["Net.Code.Qr"],
+  "versionProject": "Net.Code.Qr/Net.Code.Qr.csproj",
+  "site": {
+    "host": "Net.Code.Qr.Site/Net.Code.Qr.Site.csproj",
+    "playground": "Net.Code.Qr.Playground/Net.Code.Qr.Playground.csproj"
+  }
+}

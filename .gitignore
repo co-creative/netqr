@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+BenchmarkDotNet.Artifacts/
+artifacts/
+
+# Documentation site output
+/_site/
+
+# APM dependencies
+apm_modules/
