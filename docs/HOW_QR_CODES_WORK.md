@@ -99,7 +99,13 @@ Around the whole code there has to be a white border of 4 modules, the **quiet z
 
 ## Placing the bytes
 
-The other modules are for the 44 bytes: 28 for the text with its filling, and 16 for the correction. They follow a fixed path:
+The other modules are for the 44 bytes: 28 for the text with its filling, and 16 for the correction. They follow a fixed path, bit by bit. Press **Play** to see it, or place one byte at a time. A 1 becomes a dark module and a 0 a light one:
+
+<iframe src="images/qr-placing.html" title="Animation: the bits of the code go to their place in the grid" loading="lazy" style="display:block;width:100%;height:min(620px,100vw + 160px);margin-bottom:1.2rem;border:0;border-radius:10px"></iframe>
+
+The bytes here are the whole row of bits, cut into pieces of eight. The first is `01000001`: the four bits that say "text in bytes", and the first four of the length. The finished code looks different from this one, because the next step changes some modules again.
+
+This is the same path with the number of each byte:
 
 ![The grid with the bytes numbered from 1 to 44: byte 1 is at the bottom right, and the path goes up and down in strips of two modules towards the left](images/qr-path.svg)
 

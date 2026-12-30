@@ -203,6 +203,161 @@ internal static class Figures
         return End(svg);
     }
 
+    /// <summary>A page that places the bits one by one, when a person presses Play. It is shown in a frame.</summary>
+    public static string AnimatePath()
+    {
+        var size = Example.Size;
+        var order = QrMatrix.ContentModules(Example.Version);
+        var free = order.ToHashSet();
+        var patterns = string.Concat(Enumerable.Range(0, size * size).Select(index =>
+        {
+            var part = Part(index / size, index % size);
+            return free.Contains(index) ? '.' : part >= 3 ? 'r' : Example[index / size, index % size] ? 'd' : 'l';
+        }));
+        var content = QrTables.DataCodewords(Example.Version, Example.ErrorCorrection);
+        return PathPage
+            .Replace("$SIZE", size.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("$PATTERNS", patterns, StringComparison.Ordinal)
+            .Replace("$ORDER", string.Join(',', order), StringComparison.Ordinal)
+            .Replace("$BITS", PlacedBits(), StringComparison.Ordinal)
+            .Replace("$TEXT", (content - Filling).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("$CONTENT", content.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("$BYTES", (order.Length / 8).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .ReplaceLineEndings("\n");
+    }
+
+    /// <summary>The bits as they are in the example, along the path and without the mask.</summary>
+    public static string PlacedBits() => string.Concat(QrMatrix.ContentModules(Example.Version).Select(index =>
+        Example[index / Example.Size, index % Example.Size] ^ QrMatrix.Inverts(Mask, index / Example.Size, index % Example.Size) ? '1' : '0'));
+
+    private const string PathPage = """
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <meta name="robots" content="noindex">
+        <title>Placing the bytes of a QR code</title>
+        <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 14px; height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 10px; background: #fff; color: #1f2937; font: 15px system-ui, "Segoe UI", sans-serif; }
+        #grid { flex: 1; min-height: 0; width: 100%; }
+        #status { min-height: 1.4em; text-align: center; }
+        #bits { display: flex; gap: 3px; }
+        #bits span { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #c3c7cf; border-radius: 4px; font-weight: 700; }
+        #bits .now { outline: 3px solid #be185d; }
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+        button { min-width: 84px; padding: 7px 12px; border: 1px solid #6b7280; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+        #play { border-color: #5b3fd9; background: #5b3fd9; color: #fff; }
+        button:disabled { opacity: .5; cursor: default; }
+        :focus-visible { outline: 3px solid #be185d; outline-offset: 2px; }
+        input { width: 150px; accent-color: #5b3fd9; }
+        </style>
+        </head>
+        <body>
+        <svg id="grid" role="img" aria-label="The grid of the code, which fills with bits from the bottom right to the left"></svg>
+        <div id="status"></div>
+        <div id="bits" aria-hidden="true"></div>
+        <div class="controls">
+        <button id="play" type="button">Play</button>
+        <button id="next" type="button">Next byte</button>
+        <input id="at" type="range" min="0" max="$BYTES" value="0" aria-label="Bytes placed">
+        </div>
+        <script>
+        const size = $SIZE, text = $TEXT, content = $CONTENT, bytes = $BYTES;
+        const patterns = "$PATTERNS";
+        const order = [$ORDER];
+        const bits = "$BITS";
+        const kinds = [
+          { name: "text", colours: ["#d3e2fd", "#1d4ed8"] },
+          { name: "filling", colours: ["#fde3bd", "#b45309"] },
+          { name: "correction", colours: ["#e6e1fb", "#5b3fd9"] }];
+        const kind = byte => kinds[byte < text ? 0 : byte < content ? 1 : 2];
+        const fixed = { d: "#9aa0ab", l: "#eceef1", r: "#d3d6dc", ".": "#fff" };
+        const $ = id => document.getElementById(id);
+        const element = (name, attributes) => {
+          const e = document.createElementNS("http://www.w3.org/2000/svg", name);
+          for (const key in attributes) e.setAttribute(key, attributes[key]);
+          return $("grid").appendChild(e);
+        };
+
+        $("grid").setAttribute("viewBox", `-.2 -.2 ${size + .4} ${size + .4}`);
+        const modules = [...patterns].map((p, i) => element("rect", {
+          x: i % size, y: Math.floor(i / size), width: 1, height: 1, fill: fixed[p], stroke: "#d3d6dc", "stroke-width": .04 }));
+        const head = element("rect", { width: 1, height: 1, fill: "none", stroke: "#be185d", "stroke-width": .22 });
+        const cells = Array.from({ length: 8 }, () => $("bits").appendChild(document.createElement("span")));
+
+        let placed = 0, stop = 0, timer = 0;
+
+        function colour(bit) {
+          return kind(Math.floor(bit / 8)).colours[+bits[bit]];
+        }
+
+        function show(count) {
+          for (let i = Math.min(placed, count); i < Math.max(placed, count); i++) {
+            modules[order[i]].setAttribute("fill", i < count ? colour(i) : fixed["."]);
+          }
+          placed = count;
+          const last = Math.max(placed - 1, 0), byte = Math.floor(last / 8);
+          head.setAttribute("x", order[last] % size);
+          head.setAttribute("y", Math.floor(order[last] / size));
+          head.setAttribute("visibility", placed && placed < order.length ? "visible" : "hidden");
+          cells.forEach((cell, i) => {
+            const bit = byte * 8 + i, done = bit < placed;
+            cell.textContent = bits[bit];
+            cell.style.background = done ? colour(bit) : "#fff";
+            cell.style.color = done && bits[bit] === "1" ? "#fff" : "#1f2937";
+            cell.className = placed && bit === last ? "now" : "";
+          });
+          $("status").textContent = placed === 0 ? "The empty grid, and the bits of byte 1"
+            : placed === order.length ? `All ${bytes} bytes are in their place`
+            : `Byte ${byte + 1} of ${bytes}: ${kind(byte).name}`;
+          $("at").value = Math.floor(placed / 8);
+          $("next").disabled = placed === order.length;
+          $("play").textContent = timer ? "Pause" : placed === order.length ? "Again" : "Play";
+        }
+
+        // Slow enough to follow the first bytes, and then faster.
+        function wait() {
+          return stop < order.length || placed < 16 ? 260 : placed < 64 ? 90 : 28;
+        }
+
+        function step() {
+          timer = placed + 1 < stop ? setTimeout(step, wait()) : 0;
+          show(placed + 1);
+        }
+
+        function pause() {
+          clearTimeout(timer);
+          timer = 0;
+        }
+
+        $("play").onclick = () => {
+          if (timer) {
+            pause();
+            show(placed);
+            return;
+          }
+          if (placed === order.length) show(0);
+          stop = order.length;
+          step();
+        };
+        $("next").onclick = () => {
+          pause();
+          stop = (Math.floor(placed / 8) + 1) * 8;
+          step();
+        };
+        $("at").oninput = () => {
+          pause();
+          show($("at").value * 8);
+        };
+        show(0);
+        </script>
+        </body>
+        </html>
+
+        """;
+
     public static string DrawMask()
     {
         const int Module = 8;

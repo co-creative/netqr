@@ -32,6 +32,7 @@ public sealed class FigureTests
             ("qr-format.svg", Figures.DrawFormat()),
             ("qr-masks.svg", Figures.DrawMasks()),
             ("qr-path.svg", Figures.DrawPath()),
+            ("qr-placing.html", Figures.AnimatePath()),
             ("qr-mask.svg", Figures.DrawMask()),
             ("qr-logo.svg", Figures.DrawLogo(bytes)),
         })
@@ -84,6 +85,17 @@ public sealed class FigureTests
             // Every module, without the 3 finders with their border, the timing and alignment patterns, the format and the bytes.
             return code.Size * code.Size - 3 * 64 - 2 * (code.Size - 16) - 25 - 31 - 8 * QrTables.TotalCodewords(code.Version);
         }
+    }
+
+    [Test]
+    public async Task The_animation_places_the_bytes_of_the_text()
+    {
+        var code = Figures.Example;
+        var bytes = QrCodewords.Create(QrSegment.FromBytes(Encoding.UTF8.GetBytes(Figures.Text)), code.Version, code.ErrorCorrection);
+        await Assert.That(Figures.PlacedBits()).IsEqualTo(string.Concat(bytes.Select(b => Convert.ToString(b, 2).PadLeft(8, '0'))));
+
+        // The mode, the length and the first letter, as in the table on the page.
+        await Assert.That(Figures.PlacedBits()).StartsWith("0100" + "00010110" + "01101000");
     }
 
     [Test]
