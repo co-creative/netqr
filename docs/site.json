@@ -14,7 +14,7 @@
   "agentGuide": {
     "page": "FOR_AGENTS.md",
     "skillName": "netqr",
-    "skillDescription": "Use when writing, reviewing or fixing C# code that uses Net.Code.Qr. Gives the call for each task, the rules to follow, and the fix for each error.",
+    "skillDescription": "Use when writing, reviewing or fixing C# code that uses Net.Code.Qr, or when a .NET program needs a QR code or a SEPA payment code (EPC069-12). Gives the call for each task, the rules to follow, and the fix for each error.",
     "command": "dotnet run --project Net.Code.Qr.Site -- docs --skill plugins/netqr/skills/netqr/SKILL.md"
   },
   "tabs": [
@@ -40,13 +40,16 @@
       "searchWeight": 1.3,
       "title": "Guide",
       "pages": [
-        { "path": "USING.md", "title": "Using the library" }
+        { "path": "QR_CODES.md", "title": "QR codes" },
+        { "path": "EPC_PAYMENTS.md", "title": "Payment codes" },
+        { "path": "PAYMENT_TYPES.md", "title": "Payment types" }
       ]
     },
     {
       "id": "tools",
       "title": "Tools",
       "pages": [
+        { "path": "CLI.md", "title": "The netqr command" },
         { "path": "AGENT_SKILL.md", "title": "The agent skill" },
         { "path": "PLAYGROUND.md", "title": "The playground" }
       ]

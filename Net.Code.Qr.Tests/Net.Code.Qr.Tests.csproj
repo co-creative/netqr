@@ -9,11 +9,16 @@
     <PackageReference Include="CoCreative.DocSite" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="StbImageSharp" />
+    <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="TUnit" />
+    <PackageReference Include="ZXing.Net" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Qr\Net.Code.Qr.csproj" />
+    <ProjectReference Include="..\Net.Code.Qr.Playground\Net.Code.Qr.Playground.csproj" />
+    <ProjectReference Include="..\Net.Code.Qr.Tool\Net.Code.Qr.Tool.csproj" />
   </ItemGroup>
 
 </Project>

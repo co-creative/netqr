@@ -1,5 +1,57 @@
 # For agents
 
-<!-- kit:unwritten -->
+Net.Code.Qr makes QR codes and SEPA payment codes in .NET 10 and later. Everything is in the namespace `Net.Code.Qr`.
 
-> **Not written yet.** The call for each task, the rules to follow, and the fix for each error. The agent skill is made from this page.
+## The call for each task
+
+| Task | Call |
+|---|---|
+| A code of a text | `QrCode.Encode(text)` |
+| A code of bytes | `QrCode.Encode(bytes)` |
+| More error correction | `QrCode.Encode(text, new QrOptions { ErrorCorrection = QrErrorCorrection.High })` |
+| An SVG or a PNG | `code.ToSvg()`, `code.ToPng()` |
+| An image in HTML or a template | `code.ToDataUri()` |
+| Another size or border | `code.ToPng(new QrImageOptions { ModuleSize = 5, QuietZone = 4 })` |
+| A SEPA payment code | `new EpcPayment { ... }.ToQrCode()` |
+| The errors of a payment | `payment.Validate()` |
+| Check an IBAN a person typed | `Iban.TryParse(text, out var iban)` |
+| The structured communication of an invoice number | `BelgianStructuredCommunication.Create(number)` |
+| A code without writing a program | `netqr text <text> -o code.svg`, `netqr epc --name <name> --iban <iban> -o code.png` |
+
+```csharp
+using Net.Code.Qr;
+
+var payment = new EpcPayment
+{
+    Name = "Co-Creative BV",
+    Iban = Iban.Parse("BE71 0961 2345 6769"),
+    Amount = 121.00m,
+    Remittance = BelgianStructuredCommunication.Create(909337554),
+};
+var errors = payment.Validate();
+if (errors.Count == 0)
+{
+    File.WriteAllBytes("payment.png", payment.ToQrCode().ToPng());
+}
+```
+
+## Rules
+
+- Use `EpcPayment` for a payment. Don't write the `BCD` text yourself.
+- Use `Parse` or `TryParse` for input. The constructors, such as `new Iban(text)`, check nothing.
+- `Remittance` takes a `BelgianStructuredCommunication` or a `CreditorReference` directly, and free text as `EpcRemittance.Unstructured(text)`.
+- Keep the quiet zone at 4 unless the page around the code is white.
+- The library doesn't read codes, and has no barcodes, logos or colours.
+
+## Errors and their fixes
+
+| Error | Fix |
+|---|---|
+| `The supplied value is not a valid IBAN.` | The check digits are wrong: ask for the number again. Don't correct it yourself. |
+| `The supplied value is not a valid Belgian Structured Communication.` | Write it as `+++090/9337/55493+++`, or make it with `Create(number)`. |
+| `The content is too long for a QR code: ...` | Shorten the content, lower `ErrorCorrection`, or raise `MaxVersion`. |
+| `EpcValidationException` | Call `Validate()` first and show its messages to the user. |
+| `Amount can have at most two decimals.` | Round the amount to cents. |
+| `The payload is ... bytes, and EPC069-12 allows at most 331.` | Shorten the name, the message or the information. |
+
+More: [QR codes](QR_CODES.md), [payment codes](EPC_PAYMENTS.md), [payment types](PAYMENT_TYPES.md), [the netqr command](CLI.md).

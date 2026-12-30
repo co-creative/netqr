@@ -1,5 +1,5 @@
 # The playground
 
-<!-- kit:unwritten -->
+The [playground](https://co-creative.github.io/netqr/playground/) makes codes in your browser with the library itself: a text, or a SEPA payment. What you type stays in the page; nothing is sent to a server.
 
-> **Not written yet.** What the [playground](https://co-creative.github.io/netqr/playground/) does and how to use it.
+Change a field and the code follows. A wrong IBAN or amount shows what is wrong instead. **Download SVG** and **Download PNG** save the code.

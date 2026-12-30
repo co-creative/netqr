@@ -2,7 +2,7 @@
   "repository": "co-creative/netqr",
   "defaultBranch": "master",
   "solution": "Net.Code.Qr.slnx",
-  "packages": ["Net.Code.Qr"],
+  "packages": ["Net.Code.Qr", "Net.Code.Qr.Tool"],
   "versionProject": "Net.Code.Qr/Net.Code.Qr.csproj",
   "site": {
     "host": "Net.Code.Qr.Site/Net.Code.Qr.Site.csproj",

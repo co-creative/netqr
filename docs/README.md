@@ -11,10 +11,13 @@ The Net.Code.Qr documentation, published at [co-creative.github.io/netqr](https:
 
 ## Guide
 
-- [Using the library](USING.md)
+- [QR codes](QR_CODES.md): images, error correction and how much fits.
+- [Payment codes](EPC_PAYMENTS.md): SEPA transfers that a banking app scans.
+- [Payment types](PAYMENT_TYPES.md): IBAN, BIC and structured references.
 
 ## Tools
 
+- [The netqr command](CLI.md): codes from a terminal or a script.
 - [The agent skill](AGENT_SKILL.md): how to install the skill that teaches a coding agent this library.
 - [The playground](PLAYGROUND.md): the library in your browser.
 

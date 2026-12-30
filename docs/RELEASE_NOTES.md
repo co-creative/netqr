@@ -4,4 +4,9 @@ Net.Code.Qr follows semantic versioning: a minor or patch version does not break
 
 ## Unreleased
 
-The first version.
+The first version:
+
+- QR codes of a text or bytes, in every version and error-correction level, as SVG, PNG or a data URI.
+- SEPA payment codes (EPC069-12), with every error of an invalid payment.
+- The value types `Iban`, `Bic`, `CreditorReference` and `BelgianStructuredCommunication`.
+- The `netqr` command, in the package Net.Code.Qr.Tool.

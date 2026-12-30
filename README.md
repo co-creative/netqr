@@ -12,6 +12,25 @@ QR codes for .NET, SEPA payment codes included, as SVG or PNG and without depend
 dotnet add package Net.Code.Qr
 ```
 
+## Use
+
+```csharp
+using Net.Code.Qr;
+
+File.WriteAllText("link.svg", QrCode.Encode("https://co-creative.be").ToSvg());
+
+var payment = new EpcPayment
+{
+    Name = "Co-Creative BV",
+    Iban = Iban.Parse("BE71 0961 2345 6769"),
+    Amount = 121.00m,
+    Remittance = BelgianStructuredCommunication.Parse("+++090/9337/55493+++"),
+};
+File.WriteAllBytes("payment.png", payment.ToQrCode().ToPng());
+```
+
+The `netqr` command (package Net.Code.Qr.Tool) makes the same codes from a terminal.
+
 ## Documentation
 
 The guides, the reference and a playground are at [co-creative.github.io/netqr](https://co-creative.github.io/netqr/).

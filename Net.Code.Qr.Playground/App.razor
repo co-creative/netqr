@@ -1,4 +1,82 @@
 <main class="playground">
     <h1>Net.Code.Qr playground</h1>
-    <p>There is nothing to try yet.</p>
+    <p class="hint">The library makes the code in your browser: nothing you type leaves this page.</p>
+    <div class="kinds" role="group" aria-label="The kind of code">
+        <button type="button" aria-pressed="@Pressed(!_epc)" @onclick="() => _epc = false">Text</button>
+        <button type="button" aria-pressed="@Pressed(_epc)" @onclick="() => _epc = true">SEPA payment</button>
+    </div>
+    <div class="columns">
+        <form @onsubmit="() => { }">
+            @if (_epc)
+            {
+                <label>Beneficiary <input @bind="_input.Name" @bind:event="oninput" /></label>
+                <label>IBAN <input @bind="_input.Iban" @bind:event="oninput" /></label>
+                <label>BIC, optional <input @bind="_input.Bic" @bind:event="oninput" /></label>
+                <label>Amount in euro, optional <input inputmode="decimal" @bind="_input.Amount" @bind:event="oninput" /></label>
+                <label>Structured reference or message, optional <input @bind="_input.Reference" @bind:event="oninput" /></label>
+            }
+            else
+            {
+                <label>Text or web address <textarea rows="4" @bind="_text" @bind:event="oninput"></textarea></label>
+                <label>
+                    Error correction
+                    <select @bind="_level">
+                        @foreach (var level in Enum.GetValues<QrErrorCorrection>())
+                        {
+                            <option value="@level">@level</option>
+                        }
+                    </select>
+                </label>
+            }
+        </form>
+        <section class="result" aria-live="polite">
+            @{
+                var (qr, errors) = Make();
+            }
+            @if (qr is not null)
+            {
+                <img src="@qr.ToDataUri()" alt="The QR code" />
+                <p>Version @qr.Version: @qr.Size by @qr.Size modules.</p>
+                <p class="downloads">
+                    <a download="code.svg" href="@("data:image/svg+xml," + Uri.EscapeDataString(qr.ToSvg()))">Download SVG</a>
+                    <a download="code.png" href="@qr.ToDataUri()">Download PNG</a>
+                </p>
+            }
+            else
+            {
+                <ul class="errors">
+                    @foreach (var error in errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
 </main>
+
+@code {
+    private readonly PaymentInput _input = new();
+    private bool _epc = true;
+    private string _text = "https://co-creative.be";
+    private QrErrorCorrection _level = QrErrorCorrection.Medium;
+
+    private static string Pressed(bool value) => value ? "true" : "false";
+
+    private (QrCode? Code, IReadOnlyList<string> Errors) Make()
+    {
+        if (_epc)
+        {
+            return _input.Make();
+        }
+
+        try
+        {
+            return (QrCode.Encode(_text, new QrOptions { ErrorCorrection = _level }), []);
+        }
+        catch (ArgumentException e)
+        {
+            return (null, [e.Message]);
+        }
+    }
+}

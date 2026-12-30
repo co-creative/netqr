@@ -9,7 +9,10 @@ QR codes for .NET, SEPA payment codes included, as SVG or PNG and without depend
 
 ## Repository
 
-- Library: `Net.Code.Qr` (`net10.0`).
+- Library: `Net.Code.Qr` (`net10.0`, no dependencies). `QrCode` knows no format; a format, such as `Epc/`, is a type of its own with
+  a `ToQrCode()`. The payment types (`Iban` and the like) are not part of one format.
+- Command: `Net.Code.Qr.Tool` (`netqr`), a subcommand for each format. `tools/check-tool.ps1` (run by `tools/ci-extra.sh`) installs it
+  and publishes it with native AOT.
 - Tests (TUnit on Microsoft.Testing.Platform): `Net.Code.Qr.Tests`. `DocumentationSnippetTests` compiles every
   ```` ```csharp ```` block in `docs/` and runs those that state their output in `// ...` comments after a
   `Console.WriteLine`; mark an excerpt ```` ```csharp fragment ````. `AgentSkillTests` compares the agent skill with
@@ -20,5 +23,6 @@ QR codes for .NET, SEPA payment codes included, as SVG or PNG and without depend
 
 ## Rules
 
+- The tests read codes with ZXing.Net and StbImageSharp, never with code of our own: we would repeat our own mistakes.
 - A page in `docs/` with the comment `<!-- kit:unwritten -->` still has to be written; `kit release` refuses while there is one. Remove
   the comment and the note below it when the page is done.
