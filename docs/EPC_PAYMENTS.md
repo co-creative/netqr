@@ -50,6 +50,15 @@ The European standard doesn't mention the Belgian communication. It goes on the 
 - `Purpose` is an ISO 20022 code such as `GDDS`; `Information` is a text for the payer.
 - `CharacterSet` is UTF-8. Change it only for an app that can't read that.
 
+## A logo
+
+The standard sets the error correction of a payment at `Medium`, so there is less room for a [logo](QR_CODES.md#a-logo) than in other codes. Ask for a larger code, up to version 13:
+
+```csharp fragment
+var image = new QrImageOptions { Logo = QrLogo.FromPng(File.ReadAllBytes("logo.png")) };
+var png = payment.ToQrCode(minVersion: 10).ToPng(image);
+```
+
 ## On an invoice made with netdocs
 
 [Net.Code.Pdf.Templating](https://co-creative.github.io/netdocs/) takes an image as a data URI, so the code can be a field of the data:

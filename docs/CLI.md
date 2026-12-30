@@ -41,5 +41,13 @@ See [Payment codes](EPC_PAYMENTS.md) for what the fields mean.
 | `-o`, `--output` | The file to write, `.svg` or `.png`. An existing file is replaced. |
 | `--module-size` | The size of a module in pixels, 1 to 100; 10 by default |
 | `--quiet-zone` | The white border in modules, 0 to 100; 4 by default |
+| `--logo` | A PNG file to draw in the middle of the code |
+| `--min-version` | The smallest version (size) of the code: 1 to 40 for a text, 1 to 13 for a payment |
+
+```bash
+netqr text https://co-creative.be --logo logo.png -o link.png
+```
+
+A [logo](QR_CODES.md#a-logo) needs room. With `--logo`, a text gets level H and at least version 6, and a payment at least version 10, unless you give `--level` or `--min-version` yourself. A terminal can't show a logo: use `-o`.
 
 The exit code is 0 when the code was made, and 2 when it wasn't. The reason is then on standard error, and nothing is written.

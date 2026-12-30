@@ -38,6 +38,17 @@ internal static class QrCodewords
         return result;
     }
 
+    /// <summary>The block that a codeword belongs to, by its place in the result of <see cref="Create"/>.</summary>
+    public static int Block(int codeword, int version, QrErrorCorrection level)
+    {
+        var blocks = QrTables.Blocks(version, level);
+        var data = QrTables.DataCodewords(version, level);
+        var inFullRounds = data / blocks * blocks;
+        return codeword < inFullRounds ? codeword % blocks
+            : codeword < data ? blocks - data % blocks + codeword - inFullRounds
+            : (codeword - data) % blocks;
+    }
+
     private static byte[] Data(QrSegment segment, int capacity, int version)
     {
         var buffer = new BitBuffer(capacity);

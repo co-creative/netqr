@@ -17,9 +17,18 @@ internal static class PngWriter
         header.Clear();
         BinaryPrimitives.WriteInt32BigEndian(header, pixels);
         BinaryPrimitives.WriteInt32BigEndian(header[4..], pixels);
-        header[8] = 1; // one bit per pixel, greyscale: 0 is black and 1 is white
+        if (options.Logo is null)
+        {
+            header[8] = 1; // one bit per pixel, greyscale: 0 is black and 1 is white
+        }
+        else
+        {
+            header[8] = 8; // three bytes per pixel: red, green and blue
+            header[9] = 2;
+        }
+
         WriteChunk(png, "IHDR"u8, header);
-        WriteChunk(png, "IDAT"u8, Pixels(code, options, pixels));
+        WriteChunk(png, "IDAT"u8, options.Logo is { } logo ? ColourPixels(code, options, logo, pixels) : Pixels(code, options, pixels));
         WriteChunk(png, "IEND"u8, []);
         return png.ToArray();
     }
@@ -36,6 +45,45 @@ internal static class PngWriter
                 if (y % options.ModuleSize == 0)
                 {
                     FillLine(line, code, options, y / options.ModuleSize - options.QuietZone);
+                }
+
+                zlib.Write(line);
+            }
+        }
+
+        return compressed.ToArray();
+    }
+
+    private static byte[] ColourPixels(QrCode code, QrImageOptions options, QrLogo logo, int pixels)
+    {
+        var area = LogoArea.Find(code, logo);
+        var (width, height) = ((area.Columns - 2) * options.ModuleSize, (area.Rows - 2) * options.ModuleSize);
+        var left = (area.Column + 1 + options.QuietZone) * options.ModuleSize;
+        var top = (area.Row + 1 + options.QuietZone) * options.ModuleSize;
+        var drawn = logo.Draw(width, height);
+
+        using var compressed = new MemoryStream();
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true))
+        {
+            var line = new byte[1 + pixels * 3];
+            for (var y = 0; y < pixels; y++)
+            {
+                if (y % options.ModuleSize == 0)
+                {
+                    line.AsSpan(1).Fill(0xFF);
+                    var row = y / options.ModuleSize - options.QuietZone;
+                    for (var column = 0; row >= 0 && row < code.Size && column < code.Size; column++)
+                    {
+                        if (code[row, column] && !area.Covers(row, column))
+                        {
+                            line.AsSpan(1 + (column + options.QuietZone) * options.ModuleSize * 3, options.ModuleSize * 3).Clear();
+                        }
+                    }
+                }
+
+                if (y >= top && y < top + height)
+                {
+                    drawn.AsSpan((y - top) * width * 3, width * 3).CopyTo(line.AsSpan(1 + left * 3));
                 }
 
                 zlib.Write(line);

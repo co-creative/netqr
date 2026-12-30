@@ -24,6 +24,12 @@ public sealed record QrOptions
     /// <summary>The error-correction level. More correction makes a larger code.</summary>
     public QrErrorCorrection ErrorCorrection { get; init; } = QrErrorCorrection.Medium;
 
+    /// <summary>
+    /// The smallest version (size) to use, from 1 to 40, also when the content fits in a smaller one. A larger code has more
+    /// room for a logo.
+    /// </summary>
+    public int MinVersion { get; init; } = 1;
+
     /// <summary>The largest version (size) allowed, from 1 to 40. Content that needs a larger one is refused.</summary>
     public int MaxVersion { get; init; } = 40;
 }
@@ -41,6 +47,13 @@ public sealed record QrImageOptions
     /// is white.
     /// </summary>
     public int QuietZone { get; init; } = 4;
+
+    /// <summary>
+    /// A logo for the middle of the code, or null for none. It is drawn as large as the code can carry: it uses at most half
+    /// of the error correction, so a higher <see cref="QrOptions.ErrorCorrection"/> gives a larger logo. Drawing throws an
+    /// <see cref="ArgumentException"/> when there is no room.
+    /// </summary>
+    public QrLogo? Logo { get; init; }
 
     internal void Check()
     {

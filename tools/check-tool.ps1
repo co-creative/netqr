@@ -27,7 +27,7 @@ try {
 
     $files = foreach ($kind in 'tool', 'aot') {
         $file = Join-Path $work "$kind.svg"
-        & (Join-Path $work "$kind/netqr") @payment -o $file
+        & (Join-Path $work "$kind/netqr") @payment --logo docs/images/logo.png -o $file
         Get-Content -Raw $file
     }
     if ($files.Count -ne 2 -or $files[0] -ne $files[1] -or -not $files[0].StartsWith('<svg ')) {

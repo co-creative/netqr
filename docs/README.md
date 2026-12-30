@@ -11,9 +11,10 @@ The Net.Code.Qr documentation, published at [co-creative.github.io/netqr](https:
 
 ## Guide
 
-- [QR codes](QR_CODES.md): images, error correction and how much fits.
+- [QR codes](QR_CODES.md): images, error correction, a logo and how much fits.
 - [Payment codes](EPC_PAYMENTS.md): SEPA transfers that a banking app scans.
 - [Payment types](PAYMENT_TYPES.md): IBAN, BIC and structured references.
+- [How a QR code works](HOW_QR_CODES_WORK.md): what all those squares mean, in figures.
 
 ## Tools
 

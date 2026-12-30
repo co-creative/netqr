@@ -12,6 +12,8 @@ Net.Code.Qr makes QR codes and SEPA payment codes in .NET 10 and later. Everythi
 | An SVG or a PNG | `code.ToSvg()`, `code.ToPng()` |
 | An image in HTML or a template | `code.ToDataUri()` |
 | Another size or border | `code.ToPng(new QrImageOptions { ModuleSize = 5, QuietZone = 4 })` |
+| A logo in the middle | `QrCode.Encode(text, new QrOptions { ErrorCorrection = QrErrorCorrection.High, MinVersion = 6 }).ToPng(new QrImageOptions { Logo = QrLogo.FromPng(bytes) })` |
+| A payment code with a logo | `payment.ToQrCode(minVersion: 10).ToPng(new QrImageOptions { Logo = logo })` |
 | A SEPA payment code | `new EpcPayment { ... }.ToQrCode()` |
 | The errors of a payment | `payment.Validate()` |
 | Check an IBAN a person typed | `Iban.TryParse(text, out var iban)` |
@@ -41,7 +43,8 @@ if (errors.Count == 0)
 - Use `Parse` or `TryParse` for input. The constructors, such as `new Iban(text)`, check nothing.
 - `Remittance` takes a `BelgianStructuredCommunication` or a `CreditorReference` directly, and free text as `EpcRemittance.Unstructured(text)`.
 - Keep the quiet zone at 4 unless the page around the code is white.
-- The library doesn't read codes, and has no barcodes, logos or colours.
+- Never paste a logo over a finished code: use `QrImageOptions.Logo`, which keeps the code readable. It takes PNG only, and the library picks its size.
+- The library doesn't read codes, and has no barcodes or colours.
 
 ## Errors and their fixes
 
@@ -50,6 +53,8 @@ if (errors.Count == 0)
 | `The supplied value is not a valid IBAN.` | The check digits are wrong: ask for the number again. Don't correct it yourself. |
 | `The supplied value is not a valid Belgian Structured Communication.` | Write it as `+++090/9337/55493+++`, or make it with `Create(number)`. |
 | `The content is too long for a QR code: ...` | Shorten the content, lower `ErrorCorrection`, or raise `MaxVersion`. |
+| `There is no room for a logo in this code ...` | Use `ErrorCorrection = QrErrorCorrection.High` and `MinVersion = 6`, or a larger version; for a payment, `ToQrCode(minVersion: 10)`. |
+| `The logo is not a PNG image. ...` | Convert the logo (SVG, JPEG) to PNG first. |
 | `EpcValidationException` | Call `Validate()` first and show its messages to the user. |
 | `Amount can have at most two decimals.` | Round the amount to cents. |
 | `The payload is ... bytes, and EPC069-12 allows at most 331.` | Shorten the name, the message or the information. |

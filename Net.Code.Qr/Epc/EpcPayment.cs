@@ -40,7 +40,7 @@ public enum EpcCharacterSet
 
 /// <summary>
 /// A SEPA credit transfer that a banking app reads from a QR code (EPC069-12, "Scan2Pay"). It is immutable;
-/// <see cref="Validate"/> tells what is wrong with it, and <see cref="ToQrCode"/> makes the code.
+/// <see cref="Validate"/> tells what is wrong with it, and <see cref="ToQrCode()"/> makes the code.
 /// </summary>
 public sealed record EpcPayment
 {
@@ -105,8 +105,16 @@ public sealed record EpcPayment
 
     /// <summary>The code, with the error correction and the largest size that EPC069-12 prescribes.</summary>
     /// <exception cref="EpcValidationException">The payment is not valid.</exception>
-    public QrCode ToQrCode() =>
-        QrCode.Encode(Encoding().GetBytes(ToPayload()), new QrOptions { ErrorCorrection = QrErrorCorrection.Medium, MaxVersion = 13 });
+    public QrCode ToQrCode() => ToQrCode(1);
+
+    /// <summary>
+    /// The code in at least the given version (size), such as 10 to make room for a logo. The error correction and the
+    /// largest size are those that EPC069-12 prescribes.
+    /// </summary>
+    /// <param name="minVersion">The smallest version to use, from 1 to 13.</param>
+    /// <exception cref="EpcValidationException">The payment is not valid.</exception>
+    public QrCode ToQrCode(int minVersion) =>
+        QrCode.Encode(Encoding().GetBytes(ToPayload()), new QrOptions { ErrorCorrection = QrErrorCorrection.Medium, MinVersion = minVersion, MaxVersion = 13 });
 
     private string Build()
     {

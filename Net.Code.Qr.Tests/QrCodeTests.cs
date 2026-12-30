@@ -92,6 +92,17 @@ public sealed class QrCodeTests
     }
 
     [Test]
+    public async Task A_smallest_version_makes_a_larger_code()
+    {
+        var code = QrCode.Encode("A", new QrOptions { MinVersion = 5 });
+        await Assert.That(code.Version).IsEqualTo(5);
+        await Assert.That(Decoder.Read(code).Text).IsEqualTo("A");
+        await Assert.That(QrCode.Encode(new string('a', 500), new QrOptions { MinVersion = 5 }).Version).IsGreaterThan(5);
+        await Assert.That(() => QrCode.Encode("A", new QrOptions { MinVersion = 0 })).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => QrCode.Encode("A", new QrOptions { MinVersion = 5, MaxVersion = 4 })).Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
     public async Task A_module_outside_the_code_is_refused()
     {
         var code = QrCode.Encode("a");

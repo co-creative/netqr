@@ -70,7 +70,9 @@ public sealed class QrCode
         return Encode(QrSegment.FromBytes(data), options);
     }
 
-    /// <summary>The code as an SVG document: black modules on white, without fonts, scripts or references.</summary>
+    /// <summary>
+    /// The code as an SVG document: black modules on white, without fonts, scripts or references. A logo is inside the document.
+    /// </summary>
     public string ToSvg() => ToSvg(QrImageOptions.Default);
 
     /// <inheritdoc cref="ToSvg()"/>
@@ -81,7 +83,7 @@ public sealed class QrCode
         return SvgWriter.Write(this, options);
     }
 
-    /// <summary>The code as a PNG image: black modules on white, one bit per pixel.</summary>
+    /// <summary>The code as a PNG image: black modules on white, one bit per pixel, or in colour when there is a logo.</summary>
     public byte[] ToPng() => ToPng(QrImageOptions.Default);
 
     /// <inheritdoc cref="ToPng()"/>
@@ -109,7 +111,10 @@ public sealed class QrCode
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MaxVersion, 1, nameof(options));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(options.MaxVersion, 40, nameof(options));
 
-        for (var version = 1; version <= options.MaxVersion; version++)
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.MinVersion, 1, nameof(options));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(options.MinVersion, options.MaxVersion, nameof(options));
+
+        for (var version = options.MinVersion; version <= options.MaxVersion; version++)
         {
             if (segment.BitLength(version) <= QrTables.DataCodewords(version, level) * 8)
             {

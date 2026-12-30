@@ -56,6 +56,8 @@ public sealed class CommandLineTests
     [Arguments("--reference", "Invoice 7", "use --message for other text")]
     [Arguments("--output", "code.gif", "must end in .svg or .png")]
     [Arguments("--module-size", "0", "0 is not from 1 to 100")]
+    [Arguments("--min-version", "14", "14 is not from 1 to 13")]
+    [Arguments("--quiet-zone", "101", "101 is not from 0 to 100")]
     [Arguments("--unknown", "x", "--unknown")]
     public async Task A_wrong_option_gives_one_clear_line_and_no_code(string option, string value, string message)
     {
@@ -63,6 +65,40 @@ public sealed class CommandLineTests
         await Assert.That((exit, output)).IsEqualTo((2, ""));
         await Assert.That(error).Contains(message);
         await Assert.That(error.TrimEnd().Contains('\n')).IsFalse();
+    }
+
+    [Test]
+    public async Task A_logo_is_drawn_and_a_text_gets_the_room_for_it()
+    {
+        var folder = Directory.CreateTempSubdirectory("netqr-");
+        try
+        {
+            var logo = Path.Combine(folder.FullName, "logo.png");
+            var file = Path.Combine(folder.FullName, "code.png");
+            File.WriteAllBytes(logo, TestPng.Solid(10, 10, 0, 0, 200));
+            var image = new QrImageOptions { Logo = QrLogo.FromPng(File.ReadAllBytes(logo)) };
+
+            await Assert.That(Run(["text", "netqr", "--logo", logo, "-o", file])).IsEqualTo((0, "", ""));
+            var expected = QrCode.Encode("netqr", new QrOptions { ErrorCorrection = QrErrorCorrection.High, MinVersion = 6 });
+            await Assert.That(File.ReadAllBytes(file).SequenceEqual(expected.ToPng(image))).IsTrue();
+            await Assert.That(Decoder.ReadPng(File.ReadAllBytes(file)).Text).IsEqualTo("netqr");
+
+            // What the person chooses is kept.
+            var chosen = QrCode.Encode("netqr", new QrOptions { ErrorCorrection = QrErrorCorrection.Medium, MinVersion = 9 });
+            await Assert.That(Run(["text", "netqr", "--logo", logo, "--level", "M", "--min-version", "9"]).Output.TrimEnd()).IsEqualTo(chosen.ToSvg(image));
+
+            await Assert.That(Run([.. Payment, "--logo", logo, "-o", file])).IsEqualTo((0, "", ""));
+            await Assert.That(Decoder.ReadPng(File.ReadAllBytes(file)).Text).StartsWith("BCD\n002");
+
+            var (exit, output, error) = Run(["text", "netqr", "--logo", logo], terminal: true);
+            await Assert.That((exit, output)).IsEqualTo((2, ""));
+            await Assert.That(error).Contains("Use --output");
+            await Assert.That(Run(["text", "a", "--logo", file + "x"]).Exit).IsEqualTo(2);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     [Test]

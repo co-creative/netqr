@@ -43,6 +43,31 @@ internal sealed class QrMatrix
         return matrix._dark;
     }
 
+    /// <summary>
+    /// The codeword that each module holds a bit of, row by row; -1 for a fixed pattern and for the few modules left over.
+    /// </summary>
+    public static int[] CodewordMap(int version)
+    {
+        var size = QrTables.Size(version);
+        var map = new int[size * size];
+        Array.Fill(map, -1);
+        var bit = 0;
+        foreach (var index in ContentModules(version))
+        {
+            map[index] = bit++ / 8;
+        }
+
+        return map;
+    }
+
+    /// <summary>The place of every bit of the codewords, in their order: the row times the size, plus the column.</summary>
+    internal static int[] ContentModules(int version)
+    {
+        var matrix = new QrMatrix(version);
+        matrix.PlacePatterns();
+        return [.. matrix.FreeModules().Take(QrTables.TotalCodewords(version) * 8)];
+    }
+
     private void Set(int row, int column, bool dark)
     {
         _dark[row * _size + column] = dark;
@@ -160,10 +185,22 @@ internal sealed class QrMatrix
         return value << checkBits | remainder;
     }
 
-    /// <summary>Two columns at a time from the right, up and down in turn, over the column of the timing pattern.</summary>
     private void PlaceCodewords(byte[] codewords)
     {
         var bit = 0;
+        foreach (var index in FreeModules().Take(codewords.Length * 8))
+        {
+            _dark[index] = (codewords[bit / 8] >> 7 - bit % 8 & 1) != 0;
+            bit++;
+        }
+    }
+
+    /// <summary>
+    /// The modules for the content, in their order: two columns at a time from the right, up and down in turn, over the
+    /// column of the timing pattern.
+    /// </summary>
+    private IEnumerable<int> FreeModules()
+    {
         var up = true;
         for (var right = _size - 1; right > 0; right -= 2)
         {
@@ -178,10 +215,9 @@ internal sealed class QrMatrix
                 for (var column = right; column > right - 2; column--)
                 {
                     var index = row * _size + column;
-                    if (!_fixed[index] && bit < codewords.Length * 8)
+                    if (!_fixed[index])
                     {
-                        _dark[index] = (codewords[bit / 8] >> 7 - bit % 8 & 1) != 0;
-                        bit++;
+                        yield return index;
                     }
                 }
             }
@@ -196,21 +232,23 @@ internal sealed class QrMatrix
         {
             for (var column = 0; column < _size; column++)
             {
-                var invert = mask switch
-                {
-                    0 => (row + column) % 2 == 0,
-                    1 => row % 2 == 0,
-                    2 => column % 3 == 0,
-                    3 => (row + column) % 3 == 0,
-                    4 => (row / 2 + column / 3) % 2 == 0,
-                    5 => row * column % 2 + row * column % 3 == 0,
-                    6 => (row * column % 2 + row * column % 3) % 2 == 0,
-                    _ => ((row + column) % 2 + row * column % 3) % 2 == 0,
-                };
-                _dark[row * _size + column] ^= invert && !_fixed[row * _size + column];
+                _dark[row * _size + column] ^= Inverts(mask, row, column) && !_fixed[row * _size + column];
             }
         }
     }
+
+    /// <summary>Whether a mask swaps dark and light in a module.</summary>
+    internal static bool Inverts(int mask, int row, int column) => mask switch
+    {
+        0 => (row + column) % 2 == 0,
+        1 => row % 2 == 0,
+        2 => column % 3 == 0,
+        3 => (row + column) % 3 == 0,
+        4 => (row / 2 + column / 3) % 2 == 0,
+        5 => row * column % 2 + row * column % 3 == 0,
+        6 => (row * column % 2 + row * column % 3) % 2 == 0,
+        _ => ((row + column) % 2 + row * column % 3) % 2 == 0,
+    };
 
     /// <summary>How hard the code is to read, by the four rules of the standard.</summary>
     private int Penalty()

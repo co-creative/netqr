@@ -59,12 +59,20 @@ internal static class CommandLine
         var text = new Argument<string>("text") { Description = "The text or the web address in the code." };
         var level = new Option<string>("--level", "-l") { Description = "The error correction: L, M, Q or H, from little to much.", DefaultValueFactory = _ => "M" };
         level.AcceptOnlyFromAmong("L", "M", "Q", "H");
-        var output = new OutputOptions();
+        var output = new OutputOptions(largestVersion: 40, versionWithLogo: 6);
+
         var command = new Command("text", "Makes a code of a text, such as a web address.") { text, level };
         output.AddTo(command);
         command.SetAction(result =>
         {
-            var options = new QrOptions { ErrorCorrection = (QrErrorCorrection)"LMQH".IndexOf(result.GetRequiredValue(level), StringComparison.Ordinal) };
+            // A logo needs more correction, unless the person chose the level.
+            var options = new QrOptions
+            {
+                ErrorCorrection = output.HasLogo(result) && result.GetResult(level) is not { Implicit: false }
+                    ? QrErrorCorrection.High
+                    : (QrErrorCorrection)"LMQH".IndexOf(result.GetRequiredValue(level), StringComparison.Ordinal),
+                MinVersion = output.MinVersion(result),
+            };
             output.Write(QrCode.Encode(result.GetRequiredValue(text), options), result, stdout, terminal);
             return Success;
         });
@@ -92,7 +100,7 @@ internal static class CommandLine
         var reference = Value<EpcRemittance?>("--reference", "A structured reference: +++090/9337/55493+++ or RF18 5390 0754 7034.", EpcRemittance.TryParseStructured, "a valid structured reference; use --message for other text");
         var message = new Option<string?>("--message") { Description = "What the payment is for, as free text." };
         var purpose = new Option<string?>("--purpose") { Description = "The ISO 20022 purpose code, such as GDDS." };
-        var output = new OutputOptions();
+        var output = new OutputOptions(largestVersion: 13, versionWithLogo: 10);
         var command = new Command("epc", "Makes a SEPA payment code (EPC069-12), for a banking app to scan.") { name, iban, bic, amount, reference, message, purpose };
         output.AddTo(command);
         command.Validators.Add(result =>
@@ -113,7 +121,7 @@ internal static class CommandLine
                 Remittance = result.GetValue(reference) ?? (result.GetValue(message) is { } text ? EpcRemittance.Unstructured(text) : null),
                 Purpose = result.GetValue(purpose),
             };
-            output.Write(payment.ToQrCode(), result, stdout, terminal);
+            output.Write(payment.ToQrCode(output.MinVersion(result)), result, stdout, terminal);
             return Success;
         });
         return command;

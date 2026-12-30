@@ -32,6 +32,15 @@ internal static class Decoder
         return Read(new BinaryBitmap(new HybridBinarizer(source)));
     }
 
+    /// <summary>Finds the code in the image first, as a phone does. The result is null when that fails.</summary>
+    public static Result? FindInPng(byte[] png)
+    {
+        var image = ImageResult.FromMemory(png, ColorComponents.RedGreenBlue);
+        var source = new RGBLuminanceSource(image.Data, image.Width, image.Height, RGBLuminanceSource.BitmapFormat.RGB24);
+        return new QRCodeReader().decode(
+            new BinaryBitmap(new HybridBinarizer(source)), new Dictionary<DecodeHintType, object> { [DecodeHintType.TRY_HARDER] = true });
+    }
+
     private static Result Read(BinaryBitmap bitmap)
     {
         var hints = new Dictionary<DecodeHintType, object> { [DecodeHintType.PURE_BARCODE] = true };

@@ -15,7 +15,7 @@ internal sealed class PaymentInput
 
     public string Reference { get; set; } = "+++090/9337/55493+++";
 
-    public (QrCode? Code, IReadOnlyList<string> Errors) Make()
+    public (QrCode? Code, IReadOnlyList<string> Errors) Make(int minVersion = 1)
     {
         var errors = new List<string>();
         if (!Net.Code.Qr.Iban.TryParse(Iban, out var iban))
@@ -66,6 +66,6 @@ internal sealed class PaymentInput
                 : EpcRemittance.Unstructured(Reference),
         };
         var invalid = payment.Validate();
-        return invalid.Count == 0 ? (payment.ToQrCode(), []) : (null, [.. invalid.Select(e => e.Message)]);
+        return invalid.Count == 0 ? (payment.ToQrCode(minVersion), []) : (null, [.. invalid.Select(e => e.Message)]);
     }
 }

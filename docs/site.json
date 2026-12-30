@@ -42,7 +42,8 @@
       "pages": [
         { "path": "QR_CODES.md", "title": "QR codes" },
         { "path": "EPC_PAYMENTS.md", "title": "Payment codes" },
-        { "path": "PAYMENT_TYPES.md", "title": "Payment types" }
+        { "path": "PAYMENT_TYPES.md", "title": "Payment types" },
+        { "path": "HOW_QR_CODES_WORK.md", "title": "How a QR code works" }
       ]
     },
     {

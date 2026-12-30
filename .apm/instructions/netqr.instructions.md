@@ -23,6 +23,7 @@ QR codes for .NET, SEPA payment codes included, as SVG or PNG and without depend
 
 ## Rules
 
+- `docs/images/` is drawn by `Net.Code.Qr.Tests/Figures.cs`: never edit it. `FigureTests` compares it, and writes it when `NETQR_WRITE_FIGURES` is 1.
 - The tests read codes with ZXing.Net and StbImageSharp, never with code of our own: we would repeat our own mistakes.
 - A page in `docs/` with the comment `<!-- kit:unwritten -->` still has to be written; `kit release` refuses while there is one. Remove
   the comment and the note below it when the page is done.
