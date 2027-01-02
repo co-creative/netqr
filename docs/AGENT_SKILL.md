@@ -1,6 +1,6 @@
 # The agent skill
 
-The `netqr` skill teaches a coding agent to use Net.Code.Qr: the call for each task, the rules to follow, and the fix for each error. A skill is a Markdown file that an agent loads by itself when a task matches its description, so nobody has to point it to the documentation. Its text is the page [For agents](FOR_AGENTS.md), with the pages it links to in the folder `references`, so the agent can read them without a network.
+The `netepc` skill teaches a coding agent to use Net.Code.EpcQr: the call for each task, the rules to follow, and the fix for each error. A skill is a Markdown file that an agent loads by itself when a task matches its description, so nobody has to point it to the documentation. Its text is the page [For agents](FOR_AGENTS.md), with the pages it links to in the folder `references`, so the agent can read them without a network.
 
 ## Claude Code
 
@@ -8,7 +8,7 @@ Add the [co-creative plugin marketplace](https://github.com/co-creative/plugins)
 
 ```text
 /plugin marketplace add co-creative/plugins
-/plugin install netqr@co-creative
+/plugin install netepc@co-creative
 ```
 
 This installs the skill for you, in every project.
@@ -19,7 +19,7 @@ This installs the skill for you, in every project.
 
 ```bash
 apm marketplace add co-creative/plugins
-apm install netqr@co-creative --skill netqr
+apm install netepc@co-creative --skill netepc
 ```
 
 `--skill` writes the skill as plain files, which every agent reads; without it, APM installs the whole plugin, which not every agent loads. APM installs for the agents it finds in the repository, such as Claude Code when there is a `.claude` folder. Add `--target claude,codex,copilot,opencode` to name them yourself.
@@ -28,11 +28,11 @@ Commit the files it writes, with `apm.yml` and `apm.lock.yaml`, which records th
 
 ## By hand
 
-Copy the folder [skills/netqr](https://github.com/co-creative/netqr/tree/master/plugins/netqr/skills/netqr) into the repository where the agent works, for example with GitHub Copilot as `.github/skills/netqr`:
+Copy the folder [skills/netepc](https://github.com/co-creative/netepc/tree/master/plugins/netepc/skills/netepc) into the repository where the agent works, for example with GitHub Copilot as `.github/skills/netepc`:
 
 ```bash
 mkdir -p .github/skills
-curl -sL https://github.com/co-creative/netqr/archive/refs/heads/master.tar.gz | tar -xz -C .github/skills --strip-components=4 netqr-master/plugins/netqr/skills/netqr
+curl -sL https://github.com/co-creative/netepc/archive/refs/heads/master.tar.gz | tar -xz -C .github/skills --strip-components=4 netepc-master/plugins/netepc/skills/netepc
 ```
 
-An agent without support for skills can read the same text at [FOR_AGENTS.md](https://co-creative.github.io/netqr/FOR_AGENTS.md), and find every other page through [llms.txt](https://co-creative.github.io/netqr/llms.txt).
+An agent without support for skills can read the same text at [FOR_AGENTS.md](https://co-creative.github.io/netepc/FOR_AGENTS.md), and find every other page through [llms.txt](https://co-creative.github.io/netepc/llms.txt).

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Net.Code.EpcQr/Net.Code.EpcQr.csproj" />
+  <Project Path="Net.Code.EpcQr.Playground/Net.Code.EpcQr.Playground.csproj" />
+  <Project Path="Net.Code.EpcQr.Site/Net.Code.EpcQr.Site.csproj" />
+  <Project Path="Net.Code.EpcQr.Tests/Net.Code.EpcQr.Tests.csproj" />
+  <Project Path="Net.Code.EpcQr.Tool/Net.Code.EpcQr.Tool.csproj" />
+</Solution>

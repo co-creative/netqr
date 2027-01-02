@@ -1,7 +1,0 @@
-<Solution>
-  <Project Path="Net.Code.Qr/Net.Code.Qr.csproj" />
-  <Project Path="Net.Code.Qr.Playground/Net.Code.Qr.Playground.csproj" />
-  <Project Path="Net.Code.Qr.Site/Net.Code.Qr.Site.csproj" />
-  <Project Path="Net.Code.Qr.Tests/Net.Code.Qr.Tests.csproj" />
-  <Project Path="Net.Code.Qr.Tool/Net.Code.Qr.Tool.csproj" />
-</Solution>

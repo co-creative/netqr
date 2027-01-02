@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CoCreative.DocSite" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="StbImageSharp" />
+    <PackageReference Include="System.IO.Hashing" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="ZXing.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Net.Code.EpcQr\Net.Code.EpcQr.csproj" />
+    <ProjectReference Include="..\Net.Code.EpcQr.Playground\Net.Code.EpcQr.Playground.csproj" />
+    <ProjectReference Include="..\Net.Code.EpcQr.Tool\Net.Code.EpcQr.Tool.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,96 @@
+<main class="playground">
+    <h1>Net.Code.EpcQr playground</h1>
+    <p class="hint">The library makes the code in your browser: nothing you type or choose leaves this page.</p>
+    <div class="columns">
+        <form @onsubmit="() => { }">
+            <label>Beneficiary <input @bind="_input.Name" @bind:event="oninput" /></label>
+            <label>IBAN <input @bind="_input.Iban" @bind:event="oninput" /></label>
+            <label>BIC, optional <input @bind="_input.Bic" @bind:event="oninput" /></label>
+            <label>Amount in euro, optional <input inputmode="decimal" @bind="_input.Amount" @bind:event="oninput" /></label>
+            <label>Structured reference or message, optional <input @bind="_input.Reference" @bind:event="oninput" /></label>
+            <label>Logo, optional: a PNG file <InputFile accept="image/png" OnChange="ReadLogo" @key="_logoInput" /></label>
+            @if (_logo is not null || _logoError is not null)
+            {
+                <button type="button" class="remove" @onclick="RemoveLogo">Remove the logo</button>
+            }
+        </form>
+        <section class="result" aria-live="polite">
+            @{
+                var (qr, png, svg, errors) = Draw();
+            }
+            @if (qr is not null)
+            {
+                <img src="@png" alt="The QR code" />
+                <p>Version @qr.Version: @qr.Size by @qr.Size modules.</p>
+                <p class="downloads">
+                    <a download="code.svg" href="@("data:image/svg+xml," + Uri.EscapeDataString(svg))">Download SVG</a>
+                    <a download="code.png" href="@png">Download PNG</a>
+                </p>
+            }
+            else
+            {
+                <ul class="errors">
+                    @foreach (var error in errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</main>
+
+@code {
+    private readonly PaymentInput _input = new();
+
+    private QrLogo? _logo;
+    private string? _logoError;
+    private int _logoInput;
+
+    private async Task ReadLogo(InputFileChangeEventArgs e)
+    {
+        (_logo, _logoError) = (null, null);
+        if (e.File.Size > 1024 * 1024)
+        {
+            _logoError = "This logo is larger than 1 MB.";
+            return;
+        }
+
+        try
+        {
+            using var bytes = new MemoryStream();
+            await using var file = e.File.OpenReadStream(1024 * 1024);
+            await file.CopyToAsync(bytes);
+            _logo = QrLogo.FromPng(bytes.ToArray());
+        }
+        catch (Exception error) when (error is ArgumentException or IOException)
+        {
+            _logoError = error.Message;
+        }
+    }
+
+    private void RemoveLogo()
+    {
+        (_logo, _logoError) = (null, null);
+        _logoInput++; // a new input, so the same file can be chosen again
+    }
+
+    private (QrCode? Code, string Png, string Svg, IReadOnlyList<string> Errors) Draw()
+    {
+        var (code, errors) = _logoError is null ? _input.Make(_logo is null ? 1 : 10) : (null, [_logoError]);
+        if (code is null)
+        {
+            return (null, "", "", errors);
+        }
+
+        try
+        {
+            var image = new BarcodeImageOptions { Logo = _logo };
+            return (code, code.ToDataUri(image), code.ToSvg(image), []);
+        }
+        catch (ArgumentException)
+        {
+            return (null, "", "", ["There is no room for a logo in this code."]);
+        }
+    }
+}

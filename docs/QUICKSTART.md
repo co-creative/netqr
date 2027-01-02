@@ -1,20 +1,27 @@
 # Quickstart
 
-[Install the package](INSTALL.md), and make a code of a web address:
+[Install the package](INSTALL.md), and make the code of an invoice:
 
 ```csharp
-using Net.Code.Qr;
+using Net.Code.EpcQr;
+using Net.Code.Identifiers;
+using Net.Code.Identifiers.Belgium;
 
-var code = QrCode.Encode("https://co-creative.be");
-File.WriteAllText("link.svg", code.ToSvg());
-File.WriteAllBytes("link.png", code.ToPng());
-Console.WriteLine($"{code.Size} by {code.Size} modules"); // 25 by 25 modules
+var payment = new EpcPayment
+{
+    Name = "Co-Creative BV",
+    Iban = Iban.Parse("BE71 0961 2345 6769"),
+    Amount = 121.00m,
+    Remittance = StructuredCommunication.Create(20260007),
+};
+File.WriteAllBytes("payment.png", payment.ToQrCode().ToPng());
 ```
 
 A payment is checked before it becomes a code:
 
 ```csharp
-using Net.Code.Qr;
+using Net.Code.EpcQr;
+using Net.Code.Identifiers;
 
 var payment = new EpcPayment
 {
@@ -29,4 +36,4 @@ foreach (var error in payment.Validate())
 // Amount: Amount must be from 0.01 to 999999999.99.
 ```
 
-Next: [QR codes](QR_CODES.md), [payment codes](EPC_PAYMENTS.md), or the same [from the command line](CLI.md).
+Next: [payment codes](EPC_PAYMENTS.md), or the same [from the command line](CLI.md).

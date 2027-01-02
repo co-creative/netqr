@@ -1,11 +1,11 @@
 {
-  "repository": "co-creative/netqr",
+  "repository": "co-creative/netepc",
   "defaultBranch": "master",
-  "solution": "Net.Code.Qr.slnx",
-  "packages": ["Net.Code.Qr", "Net.Code.Qr.Tool"],
-  "versionProject": "Net.Code.Qr/Net.Code.Qr.csproj",
+  "solution": "Net.Code.EpcQr.slnx",
+  "packages": ["Net.Code.EpcQr", "Net.Code.EpcQr.Tool"],
+  "versionProject": "Net.Code.EpcQr/Net.Code.EpcQr.csproj",
   "site": {
-    "host": "Net.Code.Qr.Site/Net.Code.Qr.Site.csproj",
-    "playground": "Net.Code.Qr.Playground/Net.Code.Qr.Playground.csproj"
+    "host": "Net.Code.EpcQr.Site/Net.Code.EpcQr.Site.csproj",
+    "playground": "Net.Code.EpcQr.Playground/Net.Code.EpcQr.Playground.csproj"
   }
 }

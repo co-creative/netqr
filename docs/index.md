@@ -1,25 +1,27 @@
-# Net.Code.Qr
+# Net.Code.EpcQr
 
-QR codes for .NET, SEPA payment codes included, as SVG or PNG and without dependencies.
+The QR code of a SEPA payment. A banking app scans it and fills in the whole transfer: the account, the amount and the reference. Put it on an invoice, and nobody types a number wrong.
 
 ```csharp
-using Net.Code.Qr;
+using Net.Code.EpcQr;
+using Net.Code.Identifiers;
+using Net.Code.Identifiers.Belgium;
 
 var payment = new EpcPayment
 {
     Name = "Co-Creative BV",
     Iban = Iban.Parse("BE71 0961 2345 6769"),
     Amount = 121.00m,
-    Remittance = BelgianStructuredCommunication.Parse("+++090/9337/55493+++"),
+    Remittance = StructuredCommunication.Parse("+++090/9337/55493+++"),
 };
 File.WriteAllText("payment.svg", payment.ToQrCode().ToSvg());
 ```
 
-- **[QR codes](QR_CODES.md)** of any text or bytes, in every size and error-correction level of the standard, with your logo if you want.
-- **[Payment codes](EPC_PAYMENTS.md)** that a European banking app scans to fill in a transfer (EPC069-12).
-- **[Payment types](PAYMENT_TYPES.md)**: an IBAN, a BIC, a creditor reference and a Belgian structured communication, each a value type that checks its input.
-- **[The netqr command](CLI.md)** makes the same codes from a terminal or a script.
+- **[Payment codes](EPC_PAYMENTS.md)** follow the rules of the European Payments Council (EPC069-12). A payment with an error never becomes a code.
+- **[The netepc command](CLI.md)** makes the same codes from a terminal or a script.
 
-It doesn't read codes, and it has no barcodes or colours. Use [ZXing.Net](https://github.com/micjahn/ZXing.Net) for reading and for other barcodes.
+It is built on two other packages of ours, which come along: [Net.Code.Barcodes](https://co-creative.github.io/netbarcodes/) draws the code, and [Net.Code.Identifiers](https://co-creative.github.io/netid/) has the types for an IBAN, a BIC and a structured reference. For a QR code of a link or a text, use Net.Code.Barcodes alone.
 
-[Install the package](INSTALL.md), then follow the [quickstart](QUICKSTART.md). Curious what is in all those squares? Read [how a QR code works](HOW_QR_CODES_WORK.md).
+It doesn't read codes, and makes no payments of other systems, such as the Swiss QR-bill.
+
+[Install the package](INSTALL.md), then follow the [quickstart](QUICKSTART.md).

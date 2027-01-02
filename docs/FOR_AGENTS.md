@@ -1,34 +1,33 @@
 # For agents
 
-Net.Code.Qr makes QR codes and SEPA payment codes in .NET 10 and later. Everything is in the namespace `Net.Code.Qr`.
+Net.Code.EpcQr makes the QR code of a SEPA payment (EPC069-12) in .NET 10 and later. It comes with two packages: `Net.Code.Identifiers` has `Iban`, `Bic` and `CreditorReference`, `Net.Code.Identifiers.Belgium` has `StructuredCommunication`, and `Net.Code.Barcodes` has `QrCode` and the options of the image.
 
 ## The call for each task
 
 | Task | Call |
 |---|---|
-| A code of a text | `QrCode.Encode(text)` |
-| A code of bytes | `QrCode.Encode(bytes)` |
-| More error correction | `QrCode.Encode(text, new QrOptions { ErrorCorrection = QrErrorCorrection.High })` |
+| A SEPA payment code | `new EpcPayment { ... }.ToQrCode()` |
 | An SVG or a PNG | `code.ToSvg()`, `code.ToPng()` |
 | An image in HTML or a template | `code.ToDataUri()` |
-| Another size or border | `code.ToPng(new QrImageOptions { ModuleSize = 5, QuietZone = 4 })` |
-| A logo in the middle | `QrCode.Encode(text, new QrOptions { ErrorCorrection = QrErrorCorrection.High, MinVersion = 6 }).ToPng(new QrImageOptions { Logo = QrLogo.FromPng(bytes) })` |
-| A payment code with a logo | `payment.ToQrCode(minVersion: 10).ToPng(new QrImageOptions { Logo = logo })` |
-| A SEPA payment code | `new EpcPayment { ... }.ToQrCode()` |
+| Another size, border or colour | `code.ToPng(new BarcodeImageOptions { ModuleSize = 5 })` |
+| A logo | `payment.ToQrCode(minVersion: 10).ToPng(new BarcodeImageOptions { Logo = QrLogo.FromPng(bytes) })` |
 | The errors of a payment | `payment.Validate()` |
-| Check an IBAN a person typed | `Iban.TryParse(text, out var iban)` |
-| The structured communication of an invoice number | `BelgianStructuredCommunication.Create(number)` |
-| A code without writing a program | `netqr text <text> -o code.svg`, `netqr epc --name <name> --iban <iban> -o code.png` |
+| Check an IBAN a person typed | `Iban.TryParse(text, out var iban, out var error)` |
+| The structured communication of an invoice number | `StructuredCommunication.Create(number)` |
+| A structured reference a person typed | `EpcRemittance.TryParseStructured(text, out var remittance)` |
+| A code without writing a program | `netepc --name <name> --iban <iban> --amount 121.00 -o code.png` |
 
 ```csharp
-using Net.Code.Qr;
+using Net.Code.EpcQr;
+using Net.Code.Identifiers;
+using Net.Code.Identifiers.Belgium;
 
 var payment = new EpcPayment
 {
     Name = "Co-Creative BV",
     Iban = Iban.Parse("BE71 0961 2345 6769"),
     Amount = 121.00m,
-    Remittance = BelgianStructuredCommunication.Create(909337554),
+    Remittance = StructuredCommunication.Create(909337554),
 };
 var errors = payment.Validate();
 if (errors.Count == 0)
@@ -37,36 +36,33 @@ if (errors.Count == 0)
 }
 ```
 
-## Run the netqr command
+## Run the netepc command
 
-When `netqr` is not installed, run it from its package. This needs the .NET 10 SDK or later, and installs nothing:
+When `netepc` is not installed, run it from its package. This needs the .NET 10 SDK or later, and installs nothing:
 
 ```bash
-dotnet dnx Net.Code.Qr.Tool@0.1.0-preview.1 --yes -- text https://co-creative.be -o code.svg
+dotnet dnx Net.Code.EpcQr.Tool@0.1.0-preview.1 --yes -- --name "Co-Creative BV" --iban "BE71 0961 2345 6769" -o payment.svg
 ```
 
-What follows `--` is what follows `netqr` in every command on this page.
+What follows `--` is what follows `netepc` in every command on this page.
 
 ## Rules
 
-- Use `EpcPayment` for a payment. Don't write the `BCD` text yourself.
-- Use `Parse` or `TryParse` for input. The constructors, such as `new Iban(text)`, check nothing.
-- `Remittance` takes a `BelgianStructuredCommunication` or a `CreditorReference` directly, and free text as `EpcRemittance.Unstructured(text)`.
-- Keep the quiet zone at 4 unless the page around the code is white.
-- Never paste a logo over a finished code: use `QrImageOptions.Logo`, which keeps the code readable. It takes PNG only, and the library picks its size.
-- The library doesn't read codes, and has no barcodes or colours.
+- Use `EpcPayment`. Don't write the `BCD` text yourself.
+- `Remittance` takes a `StructuredCommunication` or a `CreditorReference` directly, and free text as `EpcRemittance.Unstructured(text)`.
+- Don't change the error correction: the standard sets it, and `ToQrCode()` applies it.
+- Never paste a logo over a finished code: use `BarcodeImageOptions.Logo`, which keeps the code readable.
+- For a QR code of a link or a text, use `QrCode.Encode(text)` of Net.Code.Barcodes.
+- The library doesn't read codes.
 
 ## Errors and their fixes
 
 | Error | Fix |
 |---|---|
-| `The supplied value is not a valid IBAN.` | The check digits are wrong: ask for the number again. Don't correct it yourself. |
-| `The supplied value is not a valid Belgian Structured Communication.` | Write it as `+++090/9337/55493+++`, or make it with `Create(number)`. |
-| `The content is too long for a QR code: ...` | Shorten the content, lower `ErrorCorrection`, or raise `MaxVersion`. |
-| `There is no room for a logo in this code ...` | Use `ErrorCorrection = QrErrorCorrection.High` and `MinVersion = 6`, or a larger version; for a payment, `ToQrCode(minVersion: 10)`. |
-| `The logo is not a PNG image. ...` | Convert the logo (SVG, JPEG) to PNG first. |
+| `The check digits are ..., but the rest of the number needs ...` | There is a typing error in the IBAN: ask for the number again. Don't correct it yourself. |
 | `EpcValidationException` | Call `Validate()` first and show its messages to the user. |
 | `Amount can have at most two decimals.` | Round the amount to cents. |
 | `The payload is ... bytes, and EPC069-12 allows at most 331.` | Shorten the name, the message or the information. |
+| `There is no room for a logo in this code ...` | Use `ToQrCode(minVersion: 10)` or more, at most 13. |
 
-More: [QR codes](QR_CODES.md), [payment codes](EPC_PAYMENTS.md), [payment types](PAYMENT_TYPES.md), [the netqr command](CLI.md).
+More: [payment codes](EPC_PAYMENTS.md), [the netepc command](CLI.md).

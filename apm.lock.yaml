@@ -2075,13 +2075,13 @@ deployments:
   content_hash: sha256:ceb87d0cce23138459915541b76d0a35c0e20ecf7ab8572b1c871cffb4e37b12
 - kind: project-relative
   target: copilot
-  value: .github/instructions/netqr.instructions.md
+  value: .github/instructions/netepc.instructions.md
   runtime: null
   scope: project
   owners:
   - .
   active_owner: .
-  content_hash: sha256:a7d125411fcb90126ec21e19eabe9d36d2fc414fd823243a8ecd68fd148aa7c3
+  content_hash: sha256:5c0effa2a8eaeb2611bb096fe81cee4edc0c43ad3fc980403e3abdea43dd7d7d
 - kind: uri
   target: mcp
   value: microsoft-learn
@@ -2277,6 +2277,6 @@ mcp_target_servers:
   - microsoft-learn
   - roslynk
 local_deployed_files:
-- .github/instructions/netqr.instructions.md
+- .github/instructions/netepc.instructions.md
 local_deployed_file_hashes:
-  .github/instructions/netqr.instructions.md: sha256:a7d125411fcb90126ec21e19eabe9d36d2fc414fd823243a8ecd68fd148aa7c3
+  .github/instructions/netepc.instructions.md: sha256:5c0effa2a8eaeb2611bb096fe81cee4edc0c43ad3fc980403e3abdea43dd7d7d

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Try Net.Code.EpcQr in the browser." />
+  <title>Playground · Net.Code.EpcQr</title>
+  <!-- Relative, so the playground works under any path (/netepc/playground/ on GitHub Pages). -->
+  <base href="./" />
+  <!-- The documentation site's stylesheet and script (same origin): the playground shares its palette, header, theme
+       toggle and search. -->
+  <link rel="stylesheet" href="../assets/site.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <script src="../assets/site.js" defer></script>
+  <script type="importmap"></script>
+  <link rel="preload" id="webassembly" />
+</head>
+<body class="layout-playground" data-root="../">
+  <!-- The site build replaces this block with the documentation site's header, so the playground has the same menu. The
+       fallback is for running the playground on its own. -->
+  <!-- site:header -->
+  <header class="site-header"><div class="brand-group"><a class="brand" href="../">Net.Code.EpcQr</a></div></header>
+  <!-- /site:header -->
+  <div id="app"><p class="loading">Loading the playground: the .NET runtime and the library run in your browser…</p></div>
+  <div id="blazor-error-ui">Something went wrong. <a href="" class="reload">Reload</a></div>
+  <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+</html>

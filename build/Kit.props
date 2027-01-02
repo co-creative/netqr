@@ -21,9 +21,9 @@
     <Authors>Jeroen Haegebaert</Authors>
     <Company>co-creative</Company>
     <RepositoryType>git</RepositoryType>
-    <RepositoryUrl>https://github.com/co-creative/netqr</RepositoryUrl>
-    <PackageProjectUrl>https://co-creative.github.io/netqr/</PackageProjectUrl>
-    <PackageReleaseNotes>https://co-creative.github.io/netqr/RELEASE_NOTES.html</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/co-creative/netepc</RepositoryUrl>
+    <PackageProjectUrl>https://co-creative.github.io/netepc/</PackageProjectUrl>
+    <PackageReleaseNotes>https://co-creative.github.io/netepc/RELEASE_NOTES.html</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>

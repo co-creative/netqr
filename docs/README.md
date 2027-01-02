@@ -1,6 +1,6 @@
 # All pages
 
-The Net.Code.Qr documentation, published at [co-creative.github.io/netqr](https://co-creative.github.io/netqr/). The Markdown files in this folder are the source of the site; `site.json` sets the order of the navigation.
+The Net.Code.EpcQr documentation, published at [co-creative.github.io/netepc](https://co-creative.github.io/netepc/). The Markdown files in this folder are the source of the site; `site.json` sets the order of the navigation.
 
 ## Get started
 
@@ -11,14 +11,11 @@ The Net.Code.Qr documentation, published at [co-creative.github.io/netqr](https:
 
 ## Guide
 
-- [QR codes](QR_CODES.md): images, error correction, a logo and how much fits.
 - [Payment codes](EPC_PAYMENTS.md): SEPA transfers that a banking app scans.
-- [Payment types](PAYMENT_TYPES.md): IBAN, BIC and structured references.
-- [How a QR code works](HOW_QR_CODES_WORK.md): what all those squares mean and how much fits, in figures.
 
 ## Tools
 
-- [The netqr command](CLI.md): codes from a terminal or a script.
+- [The netepc command](CLI.md): codes from a terminal or a script.
 - [The agent skill](AGENT_SKILL.md): how to install the skill that teaches a coding agent this library.
 - [The playground](PLAYGROUND.md): the library in your browser.
 

@@ -1,8 +1,8 @@
-name: netqr
+name: netepc
 version: 1.0.0
-description: Agent context for netqr (Net.Code.Qr)
+description: Agent context for netepc (Net.Code.EpcQr)
 # Owned by this repository: the library rules, skills and tools come from the library kit's package co-creative-library;
-# the rules of this repository are in .apm/instructions/netqr.instructions.md.
+# the rules of this repository are in .apm/instructions/netepc.instructions.md.
 targets:
   - claude
   - codex

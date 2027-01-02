@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Net.Code.EpcQr</PackageId>
+    <Description>SEPA payments as a QR code (EPC069-12) that a banking app scans, as SVG or PNG.</Description>
+    <Copyright>Copyright 2026 Jeroen Haegebaert</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageTags>epc;epcqr;sepa;qr;qrcode;iban;payment;girocode</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Net.Code.Barcodes" />
+    <PackageReference Include="Net.Code.Identifiers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Net.Code.EpcQr.Tests" />
+  </ItemGroup>
+
+</Project>
