@@ -8,5 +8,5 @@
 ## 2. Ready
 
 - [x] 2.1 Build, tests, `kit check`
-- [ ] 2.2 Rename the repository and release, when the owner asks
+- [x] 2.2 Rename the repository and release, when the owner asks
 - [ ] 2.3 The owner scans the sample payments with Belgian banking apps; record which, and the result, here
