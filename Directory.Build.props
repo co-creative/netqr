@@ -3,7 +3,7 @@
 
   <PropertyGroup>
     <!-- The package version: kit release sets it (RELEASING.md). -->
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <KitPackageValidationBaseline></KitPackageValidationBaseline>
   </PropertyGroup>
 </Project>

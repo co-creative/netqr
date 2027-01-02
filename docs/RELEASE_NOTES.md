@@ -2,7 +2,9 @@
 
 Net.Code.EpcQr follows semantic versioning: a minor or patch version does not break code that compiles against an earlier version with the same major number. Before 1.0, a minor version can.
 
-## Unreleased
+## 0.1.0-preview.2
+
+Released 2027-01-02.
 
 The package is now Net.Code.EpcQr, and makes payment codes only. It replaces Net.Code.Qr, which was split into three:
 

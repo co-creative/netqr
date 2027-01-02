@@ -48,7 +48,7 @@ if (errors.Count == 0)
 When `netepc` is not installed, run it from its package. This needs the .NET 10 SDK or later, and installs nothing:
 
 ```bash
-dotnet dnx Net.Code.EpcQr.Tool@0.1.0-preview.1 --yes -- --name "Co-Creative BV" --iban "BE71 0961 2345 6769" -o payment.svg
+dotnet dnx Net.Code.EpcQr.Tool@0.1.0-preview.2 --yes -- --name "Co-Creative BV" --iban "BE71 0961 2345 6769" -o payment.svg
 ```
 
 What follows `--` is what follows `netepc` in every command on this page.
